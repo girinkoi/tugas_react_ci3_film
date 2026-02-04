@@ -34,39 +34,84 @@ class Film extends CI_Controller {
 
     public function add() 
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $config = [
+            'upload_path' => FCPATH . 'upload/',
+            'allowed_types' => 'gif|jpg|png|jpeg',
+            'max_size'      => 2048,
+            'encrypt_name'  => true
+        ];
 
-        if ($input)
+        $this->load->library('upload', $config);
+
+        if(!$this->upload->do_upload('image')) {
+            echo json_encode([
+                'status' => false, 
+                'error' => $this->upload->display_errors()
+            ]);
+            return;
+        } 
+        else 
         {
+            $uploadData = $this->upload->data();
+            $fileName = $uploadData['file_name'];
+
             $data = [
-                'judul'     => $input['judul'],
-                'rilis'     => $input['rilis'],
-                'deskripsi' => $input['deskripsi']
+                'judul'     => $this->input->post('judul'),
+                'rilis'     => $this->input->post('rilis'),
+                'deskripsi' => $this->input->post('deskripsi'),
+                'image'     => $fileName
             ];
 
-            $insert = $this->M_film->insert_data($data);
-
-            if ($insert) 
-            {
-                echo json_encode(['status' => 'success']);
-            }
-        }
+            $status = $this->M_film->insert_data($data);
+            echo json_encode(['status' => $status]);
+        }   
     }
 
     public function update($id)
     {
-        $input = json_decode(file_get_contents('php://input'), true);
+        $config = [
+            'upload_path'   => FCPATH . 'upload/',
+            'allowed_types' => 'gif|jpg|png|jpeg',
+            'max_size'      => 2048,
+            'encrypt_name'  => true
+        ];
 
-        if ($input) 
+        $this->load->library('upload', $config);
+
+        if (!empty($_FILES['image']['name'])) 
         {
+
+            if(!$this->upload->do_upload('image')) 
+            {
+                echo json_encode([
+                    'status' => false, 
+                    'error' => $this->upload->display_errors()
+                ]);
+                return;
+            }
+
+            $uploadData = $this->upload->data();
+            $fileName = $uploadData['file_name'];
+
             $data = [
-                'judul'     => $input['judul'],
-                'rilis'     => $input['rilis'],
-                'deskripsi' => $input['deskripsi']
+                'judul'     => $this->input->post('judul'),
+                'rilis'     => $this->input->post('rilis'),
+                'deskripsi' => $this->input->post('deskripsi'),
+                'image'     => $fileName
             ];
 
-            $status = $this->M_film->update_film($id, $data);
-            echo json_encode(['status' => $status]);
+        } 
+        else 
+        {
+            $data = [
+                'judul'     => $this->input->post('judul'),
+                'rilis'     => $this->input->post('rilis'),
+                'deskripsi' => $this->input->post('deskripsi')
+            ];
         }
+
+        $status = $this->M_film->update_film($id, $data);
+        echo json_encode(['status' => $status]);
     }
+
 }

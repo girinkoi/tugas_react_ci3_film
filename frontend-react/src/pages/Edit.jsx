@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 function Edit() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [film, setFilm] = useState({ judul: '', rilis: '', deskripsi: '' });
+    const [film, setFilm] = useState({ judul: '', rilis: '', deskripsi: '', image: null });
 
     useEffect(() => {
         fetch(`http://localhost/tugas_ci3_react/backend-ci3/index.php/film/detail/${id}`)
@@ -37,6 +37,11 @@ function Edit() {
                     <textarea className="form-control mb-3" value={film.deskripsi} 
                         onChange={e => setFilm({...film, deskripsi: e.target.value})}>
                     </textarea>
+                    <div className="mb-3">
+                        <label className="form-label">Upload</label>
+                        <input type="file" className="form-control"
+                        onChange={e => setFilm({...film, image: e.target.files[0]})} />
+                    </div>
                     <div className="d-flex gap-2">
                         <button type="submit" className="btn btn-primary w-100">Simpan Film</button>
                         <Link type="button" className="btn btn-light w-100" to="/">Batal</Link>

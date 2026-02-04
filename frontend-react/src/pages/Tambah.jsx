@@ -4,7 +4,7 @@ import { addFilmApi } from '../service/addService.jsx';
 import { Link } from 'react-router';
 
 function Tambah() {
-  const [newFilm, setNewFilm] = useState({ judul: '', rilis: '', deskripsi: '' });
+  const [newFilm, setNewFilm] = useState({ judul: '', rilis: '', deskripsi: '', image: null });
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -34,6 +34,11 @@ function Tambah() {
             <label className="form-label">Deskripsi</label>
             <textarea className="form-control" rows="3" required 
               onChange={e => setNewFilm({...newFilm, deskripsi: e.target.value})}></textarea>
+          </div>
+          <div className="mb-3">
+            <label className="form-label">Upload</label>
+            <input type="file" className="form-control" required 
+                onChange={e => setNewFilm({...newFilm, image: e.target.files[0]})} />
           </div>
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-primary w-100">Simpan Film</button>
